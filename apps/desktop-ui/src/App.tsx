@@ -325,7 +325,7 @@ export default function App() {
         </section>
 
         {error && <div className="notice error" role="alert">{error}</div>}
-        {connected && !policy.extension.connected && <div className="notice warning" role="status">Chrome/Edge protection is disconnected. Install or enable the FocusForge extension and native host for website blocking.</div>}
+        {connected && !policy.extension.connected && <div className="notice warning" role="status">Chrome/Edge protection is disconnected. Load or enable the FocusForge extension. Portable mode connects directly; the native host is only required for Windows Service mode.</div>}
         {message && <div className="notice success" role="status">{message}</div>}
 
         <section className="metric-grid" aria-label="Service metrics">
