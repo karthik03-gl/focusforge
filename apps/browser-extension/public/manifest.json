@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "FocusForge Protection",
+  "version": "0.1.0",
+  "description": "Enforces FocusForge website rules and YouTube Study Mode in Chrome and Edge.",
+  "permissions": [
+    "alarms",
+    "declarativeNetRequest",
+    "nativeMessaging",
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "FocusForge",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.youtube.com/*", "https://youtube.com/*", "https://youtu.be/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html", "blocked.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

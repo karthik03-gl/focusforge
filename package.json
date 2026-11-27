@@ -1,0 +1,24 @@
+{
+  "name": "focusforge",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/desktop-ui",
+    "apps/browser-extension",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --test packages/shared-types/test/*.test.ts tests/local-agent.test.mjs",
+    "test:policy": "node --experimental-strip-types --test packages/shared-types/test/*.test.ts",
+    "test:agent": "node --test tests/local-agent.test.mjs",
+    "dev:desktop": "npm --workspace @focusforge/desktop-ui run dev",
+    "build:desktop": "npm --workspace @focusforge/desktop-ui run build",
+    "build:extension": "npm --workspace @focusforge/browser-extension run build",
+    "build:service": "dotnet build apps/windows-service/FocusForge.Service.csproj --configuration Release",
+    "build:native-host": "dotnet publish apps/native-messaging-host/FocusForge.NativeHost.csproj --configuration Release --output artifacts/native-host",
+    "test:dotnet": "dotnet test tests/FocusForge.Policy.Tests/FocusForge.Policy.Tests.csproj"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

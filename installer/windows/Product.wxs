@@ -1,0 +1,100 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="FocusForge"
+           Manufacturer="FocusForge"
+           Version="0.1.0"
+           UpgradeCode="D4A14400-4BD1-4EAE-AC31-CE04AE8F652E"
+           Scope="perMachine"
+           InstallerVersion="500">
+    <SummaryInformation Description="FocusForge Windows productivity blocker" />
+    <MajorUpgrade DowngradeErrorMessage="A newer FocusForge version is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="FocusForgeIcon" SourceFile="$(var.DashboardExe)" />
+    <Property Id="ARPPRODUCTICON" Value="FocusForgeIcon" />
+
+    <Feature Id="MainFeature" Title="FocusForge" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.ProjectDir)License.rtf" />
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="FocusForge">
+        <Directory Id="ExtensionFolder" Name="extension" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="FocusForge" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents">
+      <Component Id="DashboardComponent" Directory="INSTALLFOLDER" Guid="E80A6D94-AB32-4C9F-84FE-D514E267F2E6">
+        <File Id="DashboardExe" Source="$(var.DashboardExe)" Name="FocusForge.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Name="FocusForge" WorkingDirectory="INSTALLFOLDER" Advertise="yes" />
+        </File>
+        <RegistryKey Root="HKLM" Key="Software\Classes\focusforge">
+          <RegistryValue Value="URL:FocusForge Protocol" Type="string" />
+          <RegistryValue Name="URL Protocol" Value="" Type="string" />
+          <RegistryKey Key="shell\open\command">
+            <RegistryValue Value="&quot;[INSTALLFOLDER]FocusForge.exe&quot; &quot;%1&quot;" Type="string" />
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
+
+      <Component Id="ServiceComponent" Directory="INSTALLFOLDER" Guid="6EBBD476-AF1F-4437-94E9-58D141C37D37">
+        <File Id="ServiceExe" Source="$(var.ServiceExe)" Name="FocusForge.Service.exe" KeyPath="yes" />
+        <ServiceInstall Id="FocusForgeServiceInstall" Name="FocusForgeService"
+                        DisplayName="FocusForge Protection Service"
+                        Description="Continuously applies FocusForge application and website policies."
+                        Type="ownProcess" Start="auto" ErrorControl="normal"
+                        Account="LocalSystem" Vital="yes">
+          <util:ServiceConfig FirstFailureActionType="restart"
+                              SecondFailureActionType="restart"
+                              ThirdFailureActionType="restart"
+                              RestartServiceDelayInSeconds="10"
+                              ResetPeriodInDays="1" />
+        </ServiceInstall>
+        <RegistryValue Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\FocusForgeService"
+                       Name="DelayedAutostart" Type="integer" Value="1" />
+        <ServiceControl Id="FocusForgeServiceControl" Name="FocusForgeService"
+                        Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+
+      <Component Id="NativeHostComponent" Directory="INSTALLFOLDER" Guid="6E2908AE-A7AB-4E8B-AF97-E9858A990260">
+        <File Id="NativeHostExe" Source="$(var.NativeHostExe)" Name="FocusForge.NativeHost.exe" KeyPath="yes" />
+        <File Id="NativeHostManifest" Source="$(var.NativeHostManifest)" Name="native-host-manifest.json" />
+        <RegistryValue Root="HKLM" Key="Software\Google\Chrome\NativeMessagingHosts\com.focusforge.native"
+                       Value="[INSTALLFOLDER]native-host-manifest.json" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Edge\NativeMessagingHosts\com.focusforge.native"
+                       Value="[INSTALLFOLDER]native-host-manifest.json" Type="string" />
+      </Component>
+
+      <Component Id="TrayComponent" Directory="INSTALLFOLDER" Guid="38CF11C7-8FE8-4531-B0ED-0620F8EF35ED">
+        <File Id="TrayExe" Source="$(var.TrayExe)" Name="FocusForge.TrayAgent.exe" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                       Name="FocusForgeTray" Value="&quot;[INSTALLFOLDER]FocusForge.TrayAgent.exe&quot;" Type="string" />
+      </Component>
+
+      <Component Id="ExtensionCore" Directory="ExtensionFolder" Guid="3C5B345D-1D6C-48F9-A6F3-9A09476AA1DD">
+        <File Source="$(var.ExtensionDir)\manifest.json" KeyPath="yes" />
+        <File Source="$(var.ExtensionDir)\background.js" />
+        <File Source="$(var.ExtensionDir)\content.js" />
+        <File Source="$(var.ExtensionDir)\blocked.html" />
+        <File Source="$(var.ExtensionDir)\blocked.css" />
+        <File Source="$(var.ExtensionDir)\blocked.js" />
+        <File Source="$(var.ExtensionDir)\popup.html" />
+        <File Source="$(var.ExtensionDir)\popup.js" />
+      </Component>
+
+      <Component Id="ProgramMenuComponent" Directory="ApplicationProgramsFolder" Guid="A43D1386-E75B-4C58-B188-9B89D55A5EA5">
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\FocusForge" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

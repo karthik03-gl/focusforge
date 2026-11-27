@@ -1,0 +1,42 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FocusForge.Contracts", "packages\shared-contracts\FocusForge.Contracts.csproj", "{0737DC1D-64D1-46E4-88A2-30063EB0CE52}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FocusForge.Service", "apps\windows-service\FocusForge.Service.csproj", "{7EBEBBCC-13EA-44D2-A56F-E5C48B9DEDC6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FocusForge.Policy.Tests", "tests\FocusForge.Policy.Tests\FocusForge.Policy.Tests.csproj", "{106D93B8-D9EE-46C2-BE92-D891B71C75E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FocusForge.NativeHost", "apps\native-messaging-host\FocusForge.NativeHost.csproj", "{ED630A17-7B89-4BE0-9498-B11B0A88D2D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FocusForge.TrayAgent", "apps\tray-agent\FocusForge.TrayAgent.csproj", "{6988A42B-BCF8-4D3A-9A64-6A8E49F7A490}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0737DC1D-64D1-46E4-88A2-30063EB0CE52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0737DC1D-64D1-46E4-88A2-30063EB0CE52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0737DC1D-64D1-46E4-88A2-30063EB0CE52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0737DC1D-64D1-46E4-88A2-30063EB0CE52}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EBEBBCC-13EA-44D2-A56F-E5C48B9DEDC6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EBEBBCC-13EA-44D2-A56F-E5C48B9DEDC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EBEBBCC-13EA-44D2-A56F-E5C48B9DEDC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EBEBBCC-13EA-44D2-A56F-E5C48B9DEDC6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{106D93B8-D9EE-46C2-BE92-D891B71C75E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{106D93B8-D9EE-46C2-BE92-D891B71C75E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{106D93B8-D9EE-46C2-BE92-D891B71C75E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{106D93B8-D9EE-46C2-BE92-D891B71C75E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED630A17-7B89-4BE0-9498-B11B0A88D2D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED630A17-7B89-4BE0-9498-B11B0A88D2D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED630A17-7B89-4BE0-9498-B11B0A88D2D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED630A17-7B89-4BE0-9498-B11B0A88D2D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6988A42B-BCF8-4D3A-9A64-6A8E49F7A490}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6988A42B-BCF8-4D3A-9A64-6A8E49F7A490}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6988A42B-BCF8-4D3A-9A64-6A8E49F7A490}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6988A42B-BCF8-4D3A-9A64-6A8E49F7A490}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

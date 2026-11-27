@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: dotnet test FocusForge.sln --configuration Release
+      - run: npm run build:desktop
+      - run: npm run build:extension
+      - run: npm audit --audit-level=moderate
+      - run: dotnet list FocusForge.sln package --vulnerable --include-transitive
