@@ -17,7 +17,9 @@ public static class BlocklistParser
                 ? parts[1]
                 : parts[0];
             candidate = candidate.Trim().TrimEnd('.').ToLowerInvariant();
-            if (candidate is "localhost" or "localhost.localdomain" or "broadcasthost" || candidate.Contains('*')) continue;
+            if (candidate is "localhost" or "localhost.localdomain" or "broadcasthost"
+                or "ip6-localhost" or "ip6-loopback" or "ip6-allnodes" or "ip6-allrouters"
+                || candidate.Contains('*')) continue;
             try { candidate = new IdnMapping().GetAscii(candidate); }
             catch (ArgumentException) { continue; }
             if (Uri.CheckHostName(candidate) != UriHostNameType.Dns) continue;

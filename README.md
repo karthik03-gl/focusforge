@@ -12,16 +12,19 @@ This repository contains a working local-first implementation:
 - a WinForms system-tray agent (`FocusForge.TrayAgent`) for quick 25/5 Pomodoro focus starts, session stops, foreground app usage sampling, and blocked-attempt notifications;
 - a Tauri 2 + React dashboard for application rules (allow/block), website rules, 7 built-in categories, blocklist imports, focus sessions (presets, goals, Pomodoro cycles, Locked Mode, 24/7 mode), YouTube Study Mode, recurring schedules, session history, and 7-day local analytics;
 - a Chrome/Edge Manifest V3 extension with dynamic website blocking, a custom block page, Shorts suppression, Guided Mode, strict YouTube allowlists, and per-session viewing limits;
+- device-wide exact-domain enforcement in installed service mode through a backup-protected, marker-scoped Windows hosts-file section;
 - a length-bounded native messaging host that exposes only extension policy reads, website usage, and blocked-attempt reporting;
 - recurring scheduled sessions with time-zone handling, seven-day local analytics, and seven rolling daily SQLite backups;
 - Node policy tests, .NET policy/store tests, and a WiX v5 MSI installer definition (`installer/windows/FocusForge.Installer.wixproj`);
 - Windows service installation/removal and database backup-restore scripts with automatic start and recovery configuration.
 
-Validated in this workspace: 7 Node policy/integration tests pass, clean solution build (0 warnings, 0 errors), desktop and extension production builds, a packaged portable-agent smoke test, and clean npm/NuGet vulnerability audits. Local `.NET` tests and Tauri compilation are gated by Windows Smart App Control `0x800711C7`, which blocks newly compiled unsigned test and Rust build-script executables; both run on CI.
+Validated in this workspace: 7 Node policy/integration tests and 22 .NET policy/store/enforcement tests pass, the solution builds with 0 warnings and 0 errors, desktop and extension production builds pass, the packaged portable agent passes a runtime smoke test, and npm/NuGet vulnerability audits are clean. Tauri compilation remains gated locally by Windows Smart App Control `0x800711C7`, which blocks unsigned native modules and Rust build-script executables; it builds in CI.
 
 The dashboard now has functional controls for selecting a running application, adding or removing exact-path block rules, starting or stopping timed focus sessions, and viewing blocked attempts. Policy mutations are validated by the service and restricted through an ACL-protected Windows named pipe with client identity verification.
 
 Website enforcement applies to Chrome/Edge profiles where the extension is installed; it is not a kernel-level or whole-device network filter. Production trust still requires external release assets that cannot be generated from source alone: an Authenticode certificate, browser-store IDs, updater signing keys, and clean-machine release validation. See the [release checklist](docs/release/release-checklist.md).
+
+Installed service mode also applies active exact-domain rules across browsers that use normal Windows name resolution. URL paths, wildcard behavior, block pages, and YouTube Study Mode still require the extension. See [managed browser deployment](docs/installation/managed-browser-deployment.md).
 
 ## Prerequisites
 
@@ -107,7 +110,7 @@ Start-Process -FilePath .\.dotnet\dotnet.exe -ArgumentList @('.\apps\windows-ser
 npm.cmd --workspace @focusforge/desktop-ui run tauri dev
 ```
 
-On this computer, Windows Smart App Control is **On** and blocks newly compiled unsigned FocusForge DLLs. Do not disable that protection just for this project. A connected build on this device requires Authenticode signing with a certificate trusted by Microsoft's Trusted Root Program; see [Application Control troubleshooting](docs/troubleshooting/application-control.md).
+On this computer, Windows Smart App Control is **On** and blocks some newly compiled unsigned native modules and Rust build scripts. Do not disable that protection just for this project. A trusted native release requires Authenticode signing with a certificate trusted by Microsoft's Trusted Root Program; see [Application Control troubleshooting](docs/troubleshooting/application-control.md).
 
 Run the service interactively during development:
 

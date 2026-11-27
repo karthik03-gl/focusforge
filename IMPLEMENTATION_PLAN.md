@@ -11,6 +11,7 @@ Status legend: **implemented**, **externally gated**, **future release**.
 
 ## Browser protection — implemented
 
+- Device-wide exact-domain enforcement in service mode through a marker-scoped Windows hosts-file section, with backup, DNS-cache refresh, and clean-shutdown removal.
 - Chrome/Edge Manifest V3 extension using declarative network request rules.
 - Domain, URL-prefix, wildcard, allow, and block rules with a FocusForge block page.
 - Separately built native messaging host exposing only policy sync, website usage, and blocked-attempt reporting.
@@ -20,6 +21,7 @@ Status legend: **implemented**, **externally gated**, **future release**.
 ## Engineering and release — implemented
 
 - Node and .NET tests, npm/NuGet vulnerability audits, desktop/extension production builds, WiX v5 MSI project (`WixToolset.Sdk/5.0.2`), CI, draft release workflow, release staging, service/native-host/backup scripts, architecture/threat-model/install documentation, and a production release checklist.
+- Chrome and Edge store-extension force-install policy registration in the MSI, parameterized by production store IDs and removed on uninstall.
 
 ## Smart App Control & Zero-Cost Windows Mode — implemented
 
@@ -30,13 +32,13 @@ Status legend: **implemented**, **externally gated**, **future release**.
 ## Externally gated for signed native-installer distribution
 
 - Smart App Control rejects newly compiled unsigned `.exe`/`.dll` binaries (including `FocusForge.Service.exe`, `FocusForge.TrayAgent.exe`, and `FocusForge.Policy.Tests.dll` locally). Trusted execution of the compiled `.NET` service/MSI on Smart App Control PCs requires a Microsoft-trusted Authenticode certificate.
-- Rust/MSVC (`cargo`/`rustc`) is not installed on this machine, so the native Tauri shell (`focusforge-desktop.exe`) is compiled in CI (`release.yml`).
+- Rust/MSVC is installed locally, but Smart App Control blocks unsigned Rust build-script executables, so the native Tauri shell (`focusforge-desktop.exe`) is compiled in CI (`release.yml`).
 - Browser store publication is required to obtain production Chrome/Edge extension IDs.
 - A production release additionally needs private signing/update keys and clean Windows 10/11 validation. These secrets and trust decisions cannot be fabricated in source code.
 
 ## Honest coverage boundary
 
-Website blocking covers Chrome and Edge profiles with the extension installed. A true whole-device network filter requires a signed WFP driver or carefully recoverable DNS/VPN layer and is not represented as completed. FocusForge does not intercept HTTPS or install a root certificate.
+Exact domain rules apply across browsers in installed service mode when software uses normal Windows name resolution. URL paths, wildcards, block pages, and YouTube controls cover Chrome and Edge profiles with the extension installed. A tamper-resistant whole-device network filter still requires a signed WFP driver or carefully recoverable DNS/VPN layer. FocusForge does not intercept HTTPS or install a root certificate.
 
 ## Future release
 

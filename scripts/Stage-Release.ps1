@@ -28,6 +28,8 @@ Copy-Item -LiteralPath (Join-Path $root 'scripts\Install-Service.ps1') -Destinat
 Copy-Item -LiteralPath (Join-Path $root 'scripts\Uninstall-Service.ps1') -Destination $stageRoot
 Copy-Item -LiteralPath (Join-Path $root 'scripts\Register-NativeHost.ps1') -Destination $stageRoot
 Copy-Item -LiteralPath (Join-Path $root 'scripts\Unregister-NativeHost.ps1') -Destination $stageRoot
+Copy-Item -LiteralPath (Join-Path $root 'scripts\Install-BrowserPolicies.ps1') -Destination $stageRoot
+Copy-Item -LiteralPath (Join-Path $root 'scripts\Uninstall-BrowserPolicies.ps1') -Destination $stageRoot
 Copy-Item -LiteralPath (Join-Path $root 'scripts\Restore-DatabaseBackup.ps1') -Destination $stageRoot
 Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $stageRoot
 Copy-Item -LiteralPath (Join-Path $root 'THIRD_PARTY_NOTICES.md') -Destination $stageRoot

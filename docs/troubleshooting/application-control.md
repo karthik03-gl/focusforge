@@ -1,6 +1,6 @@
 # Windows Smart App Control
 
-This development computer reports Smart App Control as **On**. It blocks newly compiled unsigned FocusForge executables and DLLs with error `0x800711C7`, even though the source compiles and its policy tests pass.
+This development computer reports Smart App Control as **On**. It has blocked unsigned Tauri native modules and freshly compiled Rust build-script executables with error `0x800711C7`. The current .NET suite executes successfully (22 tests), but that does not grant production trust to unsigned release binaries.
 
 This is expected protection behavior for unknown unsigned binaries. Microsoft recommends signing every distributed EXE, DLL, installer, temporary installer component, script, and uninstaller with a certificate from a provider in the Microsoft Trusted Root Program. Microsoft's Artifact Signing service is the preferred production route.
 

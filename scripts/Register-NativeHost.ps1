@@ -4,6 +4,9 @@ param(
     [ValidatePattern('^[a-p]{32}$')]
     [string] $ExtensionId,
 
+    [ValidatePattern('^[a-p]{32}$')]
+    [string] $EdgeExtensionId,
+
     [string] $HostExecutablePath = (Join-Path $PSScriptRoot '..\artifacts\native-host\FocusForge.NativeHost.exe')
 )
 
@@ -11,11 +14,17 @@ $resolvedHost = (Resolve-Path -LiteralPath $HostExecutablePath -ErrorAction Stop
 $manifestDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FocusForge\NativeMessaging'
 New-Item -ItemType Directory -Path $manifestDirectory -Force | Out-Null
 $manifestPath = Join-Path $manifestDirectory 'com.focusforge.native.json'
-$escapedHost = $resolvedHost.Replace('\', '\\')
-$templatePath = Join-Path $PSScriptRoot '..\apps\native-messaging-host\manifest.template.json'
-$manifest = (Get-Content -LiteralPath $templatePath -Raw).
-    Replace('__HOST_PATH__', $escapedHost).
-    Replace('__EXTENSION_ID__', $ExtensionId)
+$manifestObject = @{
+    name = 'com.focusforge.native'
+    description = 'FocusForge browser integration'
+    path = $resolvedHost
+    type = 'stdio'
+    allowed_origins = @("chrome-extension://$ExtensionId/")
+}
+if ($EdgeExtensionId) {
+    $manifestObject.allowed_origins += "chrome-extension://$EdgeExtensionId/"
+}
+$manifest = $manifestObject | ConvertTo-Json -Depth 3
 Set-Content -LiteralPath $manifestPath -Value $manifest -Encoding utf8NoBOM
 
 $registryPaths = @(

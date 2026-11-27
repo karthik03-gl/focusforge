@@ -2,7 +2,11 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^[a-p]{32}$')]
-    [string] $ExtensionId
+    [string] $ChromeExtensionId,
+
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[a-p]{32}$')]
+    [string] $EdgeExtensionId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,16 +38,23 @@ $manifest = @{
     description = 'FocusForge browser integration'
     path = $hostPath
     type = 'stdio'
-    allowed_origins = @("chrome-extension://$ExtensionId/")
+    allowed_origins = @(
+        "chrome-extension://$ChromeExtensionId/",
+        "chrome-extension://$EdgeExtensionId/"
+    ) | Select-Object -Unique
 } | ConvertTo-Json -Depth 3
 Set-Content -LiteralPath $manifestPath -Value $manifest -Encoding utf8NoBOM
 
 & $dotnet build (Join-Path $root 'installer\windows\FocusForge.Installer.wixproj') -c Release `
     -p:DashboardExe=$dashboard -p:ServiceExe=$service -p:NativeHostExe=$nativeHost `
-    -p:NativeHostManifest=$manifestPath -p:TrayExe=$tray -p:ExtensionDir=$extension
+    -p:NativeHostManifest=$manifestPath -p:TrayExe=$tray -p:ExtensionDir=$extension `
+    -p:ChromeExtensionId=$ChromeExtensionId -p:EdgeExtensionId=$EdgeExtensionId
 
 $msi = Get-ChildItem -Path (Join-Path $root 'installer\windows\bin\Release') -Filter 'FocusForge-Setup-x64.msi' -Recurse | Select-Object -First 1
 if (-not $msi) { throw 'WiX did not produce FocusForge-Setup-x64.msi.' }
 New-Item -ItemType Directory -Path (Join-Path $root 'artifacts\release') -Force | Out-Null
 Copy-Item -LiteralPath $msi.FullName -Destination (Join-Path $root 'artifacts\release\FocusForge-Setup-x64.msi') -Force
+$releaseMsi = Join-Path $root 'artifacts\release\FocusForge-Setup-x64.msi'
+$msiHash = (Get-FileHash -LiteralPath $releaseMsi -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -LiteralPath "$releaseMsi.sha256" -Value "$msiHash  FocusForge-Setup-x64.msi" -Encoding ascii
 Write-Host "Built $($msi.FullName)"

@@ -13,6 +13,16 @@
     <Icon Id="FocusForgeIcon" SourceFile="$(var.DashboardExe)" />
     <Property Id="ARPPRODUCTICON" Value="FocusForgeIcon" />
 
+    <CustomAction Id="CleanupFocusForgeHosts"
+                  FileRef="ServiceExe"
+                  ExeCommand="--cleanup-hosts"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="CleanupFocusForgeHosts" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+
     <Feature Id="MainFeature" Title="FocusForge" Level="1">
       <ComponentGroupRef Id="ProductComponents" />
     </Feature>
@@ -72,6 +82,20 @@
                        Value="[INSTALLFOLDER]native-host-manifest.json" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Microsoft\Edge\NativeMessagingHosts\com.focusforge.native"
                        Value="[INSTALLFOLDER]native-host-manifest.json" Type="string" />
+      </Component>
+
+      <Component Id="ChromeExtensionPolicyComponent" Directory="INSTALLFOLDER" Guid="CE499A4E-C29A-4C0A-9D98-4E2CDBF82556">
+        <RegistryValue Root="HKLM" Key="Software\Policies\Google\Chrome\ExtensionInstallForcelist"
+                       Name="1000" Type="string"
+                       Value="$(var.ChromeExtensionId);https://clients2.google.com/service/update2/crx"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="EdgeExtensionPolicyComponent" Directory="INSTALLFOLDER" Guid="6EA3D402-774E-448E-A3B9-D6A48387960A">
+        <RegistryValue Root="HKLM" Key="Software\Policies\Microsoft\Edge\ExtensionInstallForcelist"
+                       Name="1000" Type="string"
+                       Value="$(var.EdgeExtensionId);https://edge.microsoft.com/extensionwebstorebase/v1/crx"
+                       KeyPath="yes" />
       </Component>
 
       <Component Id="TrayComponent" Directory="INSTALLFOLDER" Guid="38CF11C7-8FE8-4531-B0ED-0620F8EF35ED">
