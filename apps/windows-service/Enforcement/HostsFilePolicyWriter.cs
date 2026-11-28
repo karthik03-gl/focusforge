@@ -61,6 +61,7 @@ public sealed class HostsFilePolicyWriter(string hostsFilePath, string backupFil
     public static IReadOnlyList<string> BuildBlockedDomains(PolicySnapshot snapshot)
     {
         if (!snapshot.SessionActive || snapshot.WebsiteRules is null) return [];
+        var browserOwnsYouTube = snapshot.YouTube?.Policy is YouTubeStudyPolicy.Strict or YouTubeStudyPolicy.Guided;
 
         var allowed = snapshot.WebsiteRules
             .Where(rule => rule.Enabled
@@ -79,6 +80,7 @@ public sealed class HostsFilePolicyWriter(string hostsFilePath, string backupFil
             .Select(rule => NormalizeDomain(rule.Value))
             .Where(domain => domain is not null)
             .Select(domain => domain!)
+            .Where(domain => !browserOwnsYouTube || !IsYouTubeDomain(domain))
             .SelectMany(WithCommonWwwAlias)
             .Where(domain => !allowed.Any(exception =>
                 domain.Equals(exception, StringComparison.OrdinalIgnoreCase)
@@ -88,6 +90,12 @@ public sealed class HostsFilePolicyWriter(string hostsFilePath, string backupFil
             .Take(10_000)
             .ToArray();
     }
+
+    private static bool IsYouTubeDomain(string domain) =>
+        domain.Equals("youtube.com", StringComparison.OrdinalIgnoreCase)
+        || domain.EndsWith(".youtube.com", StringComparison.OrdinalIgnoreCase)
+        || domain.Equals("youtu.be", StringComparison.OrdinalIgnoreCase)
+        || domain.EndsWith(".youtu.be", StringComparison.OrdinalIgnoreCase);
 
     public static string RemoveManagedSection(string content)
     {

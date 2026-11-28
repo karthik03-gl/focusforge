@@ -95,6 +95,14 @@ test("local-agent supports full rules, categories, YouTube, schedules, sessions,
 
     const ytAllow = await ctx.request("youtube.addAllowance", { kind: "video", contentId: "dQw4w9WgXcQ" });
     assert.equal(ytAllow.json.success, true);
+    assert.equal((await ctx.request("youtube.addAllowance", {
+      kind: "playlist",
+      contentId: "https://www.youtube.com/playlist?list=PL123_test",
+    })).json.success, true);
+    assert.equal((await ctx.request("youtube.addAllowance", {
+      kind: "channel",
+      contentId: "https://www.youtube.com/@StudyChannel",
+    })).json.success, true);
 
     // 5. Schedules
     const sched = await ctx.request("schedule.upsert", {
@@ -115,6 +123,8 @@ test("local-agent supports full rules, categories, YouTube, schedules, sessions,
     assert.equal(extPolicy.data.youTube.policy, "strict");
     assert.equal(extPolicy.data.youTube.hideComments, false);
     assert.deepEqual(extPolicy.data.youTube.allowedVideoIds, ["dQw4w9WgXcQ"]);
+    assert.deepEqual(extPolicy.data.youTube.allowedPlaylistIds, ["PL123_test"]);
+    assert.deepEqual(extPolicy.data.youTube.allowedChannelIds, ["@studychannel"]);
 
     const extBlockRes = await fetch(`${ctx.baseUrl}/api/extension/record-blocked`, {
       method: "POST",

@@ -5,6 +5,7 @@ import {
   ShieldCheck, ShieldOff, Square, Trash2, Youtube,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { normalizeYouTubeAllowance, youtubeAllowancePlaceholder, type YouTubeAllowanceKind } from "./youtube";
 
 interface ServiceHealth {
   status: "healthy" | "degraded";
@@ -185,7 +186,7 @@ export default function App() {
   const [youTubeHideComments, setYouTubeHideComments] = useState(true);
   const [youTubeDisableAutoplay, setYouTubeDisableAutoplay] = useState(true);
   const [youTubeFormSynced, setYouTubeFormSynced] = useState(false);
-  const [allowanceKind, setAllowanceKind] = useState("video");
+  const [allowanceKind, setAllowanceKind] = useState<YouTubeAllowanceKind>("video");
   const [allowanceId, setAllowanceId] = useState("");
   const [scheduleName, setScheduleName] = useState("Weekday focus");
   const [scheduleTime, setScheduleTime] = useState("09:00");
@@ -273,6 +274,28 @@ export default function App() {
   const targetAppPath = customAppPath.trim() || selectedPath;
   const lockedSessionActive = Boolean(policy.activeSession?.locked);
   const canMutate = connected && !mutating && !lockedSessionActive;
+
+  const addYouTubeAllowance = useCallback(async () => {
+    try {
+      const contentId = normalizeYouTubeAllowance(allowanceKind, allowanceId);
+      if (youTubeMode === "off") {
+        const enabled = await act("youtube.setPolicy", {
+          policy: "strict",
+          viewingLimitMinutes: youTubeLimit,
+          hideHome: youTubeHideHome,
+          hideRecommendations: youTubeHideRecs,
+          hideComments: youTubeHideComments,
+          disableAutoplay: youTubeDisableAutoplay,
+        });
+        if (!enabled) return;
+        setYouTubeMode("strict");
+      }
+      if (await act("youtube.addAllowance", { kind: allowanceKind, contentId })) setAllowanceId("");
+    } catch (cause) {
+      setMessage(null);
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }, [act, allowanceId, allowanceKind, youTubeDisableAutoplay, youTubeHideComments, youTubeHideHome, youTubeHideRecs, youTubeLimit, youTubeMode]);
 
   const jumpToSection = useCallback((sectionId: string) => {
     setActiveSection(sectionId);
@@ -409,7 +432,7 @@ export default function App() {
 
           <article className="panel" id="youtube">
             <div className="panel-heading"><div><span className="section-label">Study mode</span><h3>YouTube controls</h3></div><span className="pill ready">{activeYouTubeMode} · {policy.youTube.viewingLimitMinutes}m</span></div>
-            <div className="form-grid two"><select aria-label="YouTube Study Mode" value={youTubeMode} disabled={!canMutate} onChange={(event) => setYouTubeMode(event.target.value)}><option value="off">Off / blocked</option><option value="strict">Strict allowlist</option><option value="guided">Guided learning</option></select><input aria-label="Viewing limit in minutes" type="number" min="5" max="240" value={youTubeLimit} disabled={!canMutate} onChange={(event) => setYouTubeLimit(Number(event.target.value))} /></div>
+            <div className="form-grid two"><select aria-label="YouTube Study Mode" value={youTubeMode} disabled={!canMutate} onChange={(event) => setYouTubeMode(event.target.value)}><option value="off">Block all YouTube</option><option value="strict">Strict — saved content only</option><option value="guided">Guided — hide distractions</option></select><input aria-label="Viewing limit in minutes" type="number" min="5" max="240" value={youTubeLimit} disabled={!canMutate} onChange={(event) => setYouTubeLimit(Number(event.target.value))} /></div>
             <div className="yt-flags">
               <label className="check-row"><input type="checkbox" checked={youTubeHideHome} disabled={!canMutate} onChange={(event) => setYouTubeHideHome(event.target.checked)} />Hide home feed</label>
               <label className="check-row"><input type="checkbox" checked={youTubeHideRecs} disabled={!canMutate} onChange={(event) => setYouTubeHideRecs(event.target.checked)} />Hide recommendations</label>
@@ -417,8 +440,9 @@ export default function App() {
               <label className="check-row"><input type="checkbox" checked={youTubeDisableAutoplay} disabled={!canMutate} onChange={(event) => setYouTubeDisableAutoplay(event.target.checked)} />Disable autoplay</label>
             </div>
             <button className="primary compact" type="button" disabled={!canMutate} onClick={() => void act("youtube.setPolicy", { policy: youTubeMode, viewingLimitMinutes: youTubeLimit, hideHome: youTubeHideHome, hideRecommendations: youTubeHideRecs, hideComments: youTubeHideComments, disableAutoplay: youTubeDisableAutoplay })}>Save Study Mode</button>
-            <div className="form-grid two allowance"><select aria-label="Allowance kind" value={allowanceKind} disabled={!canMutate} onChange={(event) => setAllowanceKind(event.target.value)}><option value="video">Video ID</option><option value="channel">Channel ID</option><option value="playlist">Playlist ID</option></select><input aria-label="YouTube content ID" placeholder="YouTube content ID" value={allowanceId} disabled={!canMutate} onChange={(event) => setAllowanceId(event.target.value)} /></div>
-            <button className="secondary compact" type="button" disabled={!allowanceId.trim() || !canMutate} onClick={() => { void act("youtube.addAllowance", { kind: allowanceKind, contentId: allowanceId.trim() }).then((ok) => { if (ok) setAllowanceId(""); }); }}><Plus size={15} />Allow content</button>
+            <div className="form-grid two allowance"><select aria-label="Allowance kind" value={allowanceKind} disabled={!canMutate} onChange={(event) => setAllowanceKind(event.target.value as YouTubeAllowanceKind)}><option value="video">Video link or ID</option><option value="channel">Channel link or ID</option><option value="playlist">Playlist link or ID</option></select><input aria-label="YouTube link or content ID" placeholder={youtubeAllowancePlaceholder(allowanceKind)} value={allowanceId} disabled={!canMutate} onChange={(event) => setAllowanceId(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && allowanceId.trim() && canMutate) void addYouTubeAllowance(); }} /></div>
+            <button className="secondary compact" type="button" disabled={!allowanceId.trim() || !canMutate} onClick={() => void addYouTubeAllowance()}><Plus size={15} />Allow content</button>
+            <small className="hint">Paste a full YouTube link or its ID. Adding content while “Block all” is selected automatically enables Strict mode.</small>
             <div className="rule-list">{[
               ...policy.youTube.allowedVideoIds.map((contentId) => ({ kind: "video", contentId })),
               ...policy.youTube.allowedChannelIds.map((contentId) => ({ kind: "channel", contentId })),

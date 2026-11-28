@@ -91,6 +91,25 @@ public sealed class HostsFilePolicyWriterTests : IDisposable
         Assert.Empty(domains);
     }
 
+    [Fact]
+    public void StrictYouTubeMode_LeavesYouTubeForTheBrowserExtension()
+    {
+        var rules = new[]
+        {
+            new WebsiteRuleContract(Guid.NewGuid(), WebsiteRuleKind.Domain, "youtube.com", RuleAction.Block, true, null),
+            new WebsiteRuleContract(Guid.NewGuid(), WebsiteRuleKind.Domain, "example.com", RuleAction.Block, true, null)
+        };
+        var youtube = new YouTubePolicyContract(
+            YouTubeStudyPolicy.Strict, 45, true, true, true, true,
+            ["dQw4w9WgXcQ"], [], []);
+
+        var domains = HostsFilePolicyWriter.BuildBlockedDomains(new PolicySnapshot(1, true, [], rules, youtube));
+
+        Assert.DoesNotContain("youtube.com", domains);
+        Assert.DoesNotContain("www.youtube.com", domains);
+        Assert.Contains("example.com", domains);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);

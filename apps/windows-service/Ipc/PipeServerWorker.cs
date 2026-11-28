@@ -575,7 +575,16 @@ public sealed class PipeServerWorker(
             throw new InvalidOperationException("YouTube allowance kind must be video, channel, or playlist.");
         }
         var contentId = RequiredString(payload, "contentId", 128);
-        if (!contentId.All(character => char.IsLetterOrDigit(character) || character is '-' or '_'))
+        var validContentId = contentId.All(character => char.IsLetterOrDigit(character) || character is '-' or '_');
+        var validChannelAlias = kind == "channel"
+            && ((contentId.StartsWith('@')
+                    && contentId.Length >= 4
+                    && contentId.Skip(1).All(character => char.IsLetterOrDigit(character) || character is '-' or '_' or '.'))
+                || ((contentId.StartsWith("c:", StringComparison.OrdinalIgnoreCase)
+                        || contentId.StartsWith("user:", StringComparison.OrdinalIgnoreCase))
+                    && contentId[(contentId.IndexOf(':') + 1)..] is { Length: > 0 } alias
+                    && alias.All(character => char.IsLetterOrDigit(character) || character is '-' or '_' or '.')));
+        if (!validContentId && !validChannelAlias)
         {
             throw new InvalidOperationException("The YouTube content ID is invalid.");
         }

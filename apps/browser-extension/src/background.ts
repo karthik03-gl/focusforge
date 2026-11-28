@@ -14,6 +14,11 @@ function enumName<T extends string>(value: T | number, names: readonly T[]): T {
   return typeof value === "number" ? names[value] ?? names[0]! : value;
 }
 
+function isYouTubeHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be";
+}
+
 function wildcardRegex(pattern: string): string {
   return `^${pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`;
 }
@@ -53,6 +58,7 @@ function toDynamicRules(policy: ExtensionPolicy): chrome.declarativeNetRequest.R
   if (!policy.sessionActive) return [];
   const rules: chrome.declarativeNetRequest.Rule[] = [];
   let id = DYNAMIC_RULE_START;
+  const youtubeMode = enumName(policy.youTube.policy, ["off", "strict", "guided"] as const);
   for (const source of policy.websiteRules.filter((rule) => rule.enabled)) {
     if (rules.length >= MAX_DYNAMIC_RULES - 2) break;
     const actionName = enumName(source.action, ["allow", "block"] as const);
@@ -78,7 +84,6 @@ function toDynamicRules(policy: ExtensionPolicy): chrome.declarativeNetRequest.R
     rules.push({ id: id++, priority: actionName === "allow" ? 200 : 100, action, condition });
   }
 
-  const youtubeMode = enumName(policy.youTube.policy, ["off", "strict", "guided"] as const);
   if (youtubeMode === "off") {
     for (const domain of ["youtube.com", "youtu.be"]) {
       rules.push({
@@ -88,6 +93,20 @@ function toDynamicRules(policy: ExtensionPolicy): chrome.declarativeNetRequest.R
           type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
           redirect: { extensionPath: blockedPage("youtube-off", "YouTube Study Mode is off", policy) },
         },
+        condition: {
+          urlFilter: `||${domain}^`,
+          resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME],
+        },
+      });
+    }
+  } else {
+    // Let the Study Mode content script evaluate video, playlist, and channel
+    // allowances before broad website rules can redirect the main frame.
+    for (const domain of ["youtube.com", "youtu.be"]) {
+      rules.push({
+        id: id++,
+        priority: 300,
+        action: { type: chrome.declarativeNetRequest.RuleActionType.ALLOW },
         condition: {
           urlFilter: `||${domain}^`,
           resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME],
@@ -211,6 +230,10 @@ chrome.webNavigation.onBeforeNavigate.addListener((details) => {
       domain: url.hostname,
       ruleId: null,
     }).catch(() => undefined);
+    return;
+  }
+  if (youtubeMode !== "off" && isYouTubeHost(url.hostname)) {
+    // Strict/Guided Study Mode owns YouTube enforcement and reporting.
     return;
   }
   const matching = state.policy.websiteRules

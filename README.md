@@ -8,9 +8,24 @@
   A free, local-first focus app for Windows that blocks distracting applications and websites during focus sessions.
 </p>
 
+<p align="center">
+  <a href="https://github.com/karthik03-gl/focusforge">GitHub repository</a> ·
+  <a href="https://github.com/karthik03-gl/focusforge/releases/latest">Download latest release</a>
+</p>
+
 FocusForge keeps rules, schedules, and history on your computer. No account or paid browser-store listing is required for manual installation.
 
 ![FocusForge dashboard showing healthy protection, application rules, and focus-session controls](docs/images/focusforge-dashboard.png)
+
+## Screenshots
+
+### Focus sessions, website rules, Study Mode, schedules, and analytics
+
+![FocusForge rules, focus-session controls, YouTube Study Mode, schedules, and analytics](docs/images/focusforge-rules-and-sessions.png)
+
+### Website blocking screen
+
+![FocusForge blocked-website screen](docs/images/focusforge-block-page.png)
 
 ## What FocusForge can do
 
@@ -28,7 +43,7 @@ The portable edition is the easiest option. It needs Windows 10/11 x64 and [Node
 
 ### 1. Download and extract
 
-1. Download `FocusForge-Portable-win-x64.zip` from this repository's **Releases** page. If the project owner sent you the ZIP directly, use that file.
+1. Download `FocusForge-Portable-win-x64.zip` from the [FocusForge Releases page](https://github.com/karthik03-gl/focusforge/releases). If the project owner sent you the ZIP directly, use that file.
 2. Right-click the ZIP and select **Extract All**.
 3. Move the extracted `FocusForge-Portable-win-x64` folder to a permanent location such as `Documents\FocusForge`.
 4. Do not run the application from inside the ZIP.
@@ -105,6 +120,16 @@ Saved rules are enforced only during an active session or while 24/7 protection 
 3. Select **Block** and click **Add block**.
 4. Start a focus session.
 
+### Allow specific YouTube content
+
+1. Open **Study Mode → YouTube controls**.
+2. Choose **Strict — saved content only**. **Block all YouTube** intentionally blocks every YouTube page; **Guided** allows YouTube while hiding selected distractions.
+3. Select **Video link or ID**, **Playlist link or ID**, or **Channel link or ID**.
+4. Paste the full YouTube link or its ID, then click **Allow content**. Video links, `youtu.be` links, playlist links, `/channel/...` links, and `@handle` channel links are supported.
+5. Start a focus session and reload the FocusForge browser extension if it was already running during an update.
+
+If **Block all YouTube** is selected when content is added, FocusForge automatically switches to Strict mode. In Strict or Guided mode, Study Mode evaluates YouTube before a broad `youtube.com` website rule so saved videos, playlists, and channels can open correctly.
+
 ### Start a focus session
 
 1. Open **Focus sessions**.
@@ -153,8 +178,8 @@ Publishing in the Chrome Web Store or Microsoft Edge Add-ons store is optional. 
 Requirements: Windows 10/11 x64, Git, Node.js 24+, and npm.
 
 ```powershell
-git clone <your-repository-url>
-cd <repository-folder>
+git clone https://github.com/karthik03-gl/focusforge.git
+cd focusforge
 npm.cmd install
 npm.cmd test
 npm.cmd run build:desktop

@@ -97,6 +97,53 @@ export function normalizeWebsiteValue(kind, rawValue) {
   throw new Error("Website rule kind must be domain, urlPrefix, or wildcard.");
 }
 
+export function normalizeYouTubeAllowance(kind, rawValue) {
+  const value = String(rawValue ?? "").trim();
+  if (!value) throw new Error("Paste a YouTube link or enter a content ID.");
+  let candidateUrl = value;
+  if (/^(?:www\.|m\.|music\.)?youtube\.com\//i.test(candidateUrl) || /^youtu\.be\//i.test(candidateUrl)) {
+    candidateUrl = `https://${candidateUrl}`;
+  }
+  let url = null;
+  try {
+    const parsed = new URL(candidateUrl);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") url = parsed;
+  } catch { /* the value may already be an ID */ }
+
+  if (url) {
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const parts = url.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+    if (kind === "video") {
+      const contentId = host === "youtu.be"
+        ? parts[0]
+        : url.searchParams.get("v") ?? (["shorts", "embed", "live"].includes(parts[0] ?? "") ? parts[1] : null);
+      if (contentId && /^[A-Za-z0-9_-]{1,128}$/.test(contentId)) return contentId;
+      throw new Error("That link does not contain a valid YouTube video ID.");
+    }
+    if (kind === "playlist") {
+      const contentId = url.searchParams.get("list");
+      if (contentId && /^[A-Za-z0-9_-]{1,128}$/.test(contentId)) return contentId;
+      throw new Error("That link does not contain a valid YouTube playlist ID.");
+    }
+    if (kind === "channel") {
+      if (parts[0] === "channel" && parts[1] && /^[A-Za-z0-9_-]{1,128}$/.test(parts[1])) return parts[1];
+      if (parts[0]?.startsWith("@") && /^@[A-Za-z0-9._-]{3,100}$/.test(parts[0])) return parts[0].toLowerCase();
+      if ((parts[0] === "c" || parts[0] === "user") && parts[1] && /^[A-Za-z0-9._-]{1,100}$/.test(parts[1])) {
+        return `${parts[0]}:${parts[1].toLowerCase()}`;
+      }
+      throw new Error("Paste a YouTube channel page link, channel ID, or @handle.");
+    }
+  }
+
+  if (kind === "channel") {
+    if (/^@[A-Za-z0-9._-]{3,100}$/.test(value)) return value.toLowerCase();
+    if (/^(?:c|user):[A-Za-z0-9._-]{1,100}$/.test(value)) return value.toLowerCase();
+  }
+  if (/^[A-Za-z0-9_-]{1,128}$/.test(value)) return value;
+  throw new Error(`Enter a valid YouTube ${kind} link or ID.`);
+}
+
 function isBlockingPhase(session, nowMs) {
   if (!session || session.focusMinutes <= 0 || session.breakMinutes <= 0) return true;
   const elapsedMinutes = Math.max(0, (nowMs - session.startsAtMs) / 60_000);
@@ -603,9 +650,7 @@ export class FocusForgeStore {
     if (!["video", "channel", "playlist"].includes(kind)) {
       throw new Error("YouTube allowance kind must be video, channel, or playlist.");
     }
-    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(contentId)) {
-      throw new Error("The YouTube content ID is invalid.");
-    }
+    contentId = normalizeYouTubeAllowance(kind, contentId);
     const existing = this.db.prepare("SELECT Id FROM YouTubeAllowances WHERE Kind = ? AND ContentId = ?").get(kind, contentId);
     if (existing) return existing.Id;
     const id = crypto.randomUUID();
@@ -617,6 +662,7 @@ export class FocusForgeStore {
 
   removeYouTubeAllowance(kind, contentId) {
     this.#ensurePolicyMutable();
+    contentId = normalizeYouTubeAllowance(kind, contentId);
     this.db.prepare("DELETE FROM YouTubeAllowances WHERE Kind = ? AND ContentId = ?").run(kind, contentId);
     this.#touchRevision();
   }
