@@ -5,10 +5,11 @@ The portable edition is the recommended free build. It runs entirely on the user
 ## Start and use it
 
 1. Extract `FocusForge-Portable-win-x64.zip` to a permanent folder.
-2. Run `Start-FocusForge.cmd`. The dashboard opens at <http://127.0.0.1:17420/> and a shield icon appears in the Windows notification area.
-3. Add exact-path application rules or website rules.
-4. Start a timed focus session, a Pomodoro cycle, or enable 24/7 protection. Blocking rules are enforced only while a session or 24/7 protection is active.
-5. Run `Stop-FocusForge.cmd` to stop the agent. Locked Mode intentionally prevents an early stop until its session ends.
+2. Run `Install-FocusForge.cmd` once. This adds FocusForge to Windows Startup and creates Desktop and Start Menu shortcuts.
+3. Open FocusForge from the new shortcut. The dashboard opens at <http://127.0.0.1:17420/> and a shield icon appears in the Windows notification area.
+4. Add exact-path application rules or website rules.
+5. Start a timed focus session, a Pomodoro cycle, or enable 24/7 protection. Blocking rules are enforced only while a session or 24/7 protection is active.
+6. Run `Stop-FocusForge.cmd` to stop the agent. Locked Mode intentionally prevents an early stop until its session ends.
 
 `Install-FocusForge.cmd` adds current-user Startup and Start Menu entries. `Uninstall-FocusForge.cmd` removes those entries and preserves local data. Run `scripts\Uninstall-FocusForge.ps1 -RemoveData` only when the saved rules, history, and backups should also be deleted.
 

@@ -20,6 +20,8 @@ foreach ($path in $required) {
 Copy-Item -LiteralPath $required[0] -Destination (Join-Path $stageRoot 'apps\local-agent') -Recurse
 Copy-Item -LiteralPath $required[1] -Destination (Join-Path $stageRoot 'apps\desktop-ui\dist') -Recurse
 Copy-Item -LiteralPath $required[2] -Destination (Join-Path $stageRoot 'extension') -Recurse
+New-Item -ItemType Directory -Path (Join-Path $stageRoot 'assets\branding') -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $root 'assets\branding\focusforge.ico') -Destination (Join-Path $stageRoot 'assets\branding\focusforge.ico')
 New-Item -ItemType Directory -Path (Join-Path $stageRoot 'scripts') -Force | Out-Null
 foreach ($scriptName in @(
     'Start-FocusForge.ps1',

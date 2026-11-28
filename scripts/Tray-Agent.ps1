@@ -1,6 +1,7 @@
 ﻿param(
     [string] $AgentUrl = 'http://127.0.0.1:17420',
-    [string] $PidFile = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FocusForge\tray.json')
+    [string] $PidFile = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FocusForge\tray.json'),
+    [string] $IconPath = (Join-Path $PSScriptRoot '..\assets\branding\focusforge.ico')
 )
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -21,7 +22,7 @@ function Invoke-Agent([string]$operation, $payload = $null) {
 }
 
 $tray = New-Object System.Windows.Forms.NotifyIcon
-$tray.Icon = [System.Drawing.SystemIcons]::Shield
+$tray.Icon = if (Test-Path -LiteralPath $IconPath) { New-Object System.Drawing.Icon($IconPath) } else { [System.Drawing.SystemIcons]::Shield }
 $tray.Text = 'FocusForge — Running in background'
 $tray.Visible = $true
 

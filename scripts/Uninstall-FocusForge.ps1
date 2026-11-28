@@ -19,6 +19,11 @@ if (Test-Path -LiteralPath $programsDir) {
     Remove-Item -LiteralPath $programsDir -Recurse -Force
 }
 
+$desktopShortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'FocusForge.lnk'
+if (Test-Path -LiteralPath $desktopShortcut) {
+    Remove-Item -LiteralPath $desktopShortcut -Force
+}
+
 if ($RemoveData) {
     $dataDir = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FocusForge'
     if (Test-Path -LiteralPath $dataDir) {

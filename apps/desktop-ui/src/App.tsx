@@ -282,7 +282,10 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Focus size={20} /></span><span>FocusForge</span></div>
+        <div className="brand">
+          <span className="brand-mark"><img src="/focusforge-logo.png" alt="" /></span>
+          <span className="brand-copy"><strong>FocusForge</strong><small>Focus control</small></span>
+        </div>
         <nav aria-label="Dashboard sections">
           {sections.map(([id, Icon, label]) => (
             <button
@@ -303,7 +306,7 @@ export default function App() {
 
       <main>
         <header id="overview">
-          <div><p className="eyebrow">Protection overview</p><h1>Your attention, defended.</h1><p className="subtitle">Rules remain active after this dashboard closes.</p></div>
+          <div><p className="eyebrow">Dashboard</p><h1>Focus control</h1><p className="subtitle">Manage sessions, blocking rules, and schedules from one place.</p></div>
           <div className="header-actions">
             {!isTauriRuntime && connected && (
               <button className="refresh stop-agent" disabled={mutating || lockedSessionActive} title={lockedSessionActive ? "Cannot stop agent during Locked Mode" : "Stop the background FocusForge agent"} onClick={() => void act("agent.stop")} type="button">
@@ -317,15 +320,15 @@ export default function App() {
         <section className={connected ? "hero-card protected" : "hero-card disconnected"}>
           <div className="hero-icon">{connected ? <ShieldCheck size={36} /> : <ShieldOff size={36} />}</div>
           <div className="hero-copy">
-            <span className="section-label">Protection state</span>
-            <h2>{policy.activeSession ? policy.activeSession.breakActive ? `${policy.activeSession.name} break` : `${policy.activeSession.name} is active` : policy.alwaysOn ? "24/7 protection is active" : connected ? "Ready for a focus session" : "Protection needs attention"}</h2>
-            <p>{policy.activeSession ? `${policy.rules.length + policy.websiteRules.length} rules enforced independently of this window.` : "Configure applications and websites, then start a timed focus session."}</p>
+            <span className="section-label">System status</span>
+            <h2>{policy.activeSession ? policy.activeSession.breakActive ? `${policy.activeSession.name} break` : `${policy.activeSession.name} is active` : policy.alwaysOn ? "Always-on protection is active" : connected ? "Protection is ready" : "Protection needs attention"}</h2>
+            <p>{policy.activeSession ? `${policy.rules.length + policy.websiteRules.length} rules remain active when this window is closed.` : "Start a session when you are ready. Your saved rules will be applied automatically."}</p>
           </div>
           <div className="hero-meta"><span>{policy.activeSession ? "Time remaining" : connected ? "Healthy" : "Disconnected"}</span><strong>{remaining ?? health?.blockedAttemptsSinceStart ?? 0}</strong><small>{policy.activeSession ? "current session" : "blocked since start"}</small></div>
         </section>
 
         {error && <div className="notice error" role="alert">{error}</div>}
-        {connected && !policy.extension.connected && <div className="notice warning" role="status">Chrome/Edge protection is disconnected. Load or enable the FocusForge extension. Portable mode connects directly; the native host is only required for Windows Service mode.</div>}
+        {connected && !policy.extension.connected && <div className="notice warning" role="status"><strong>Browser protection is offline.</strong> Enable the FocusForge extension in Chrome or Edge, then reload it. Portable mode connects directly to this local agent.</div>}
         {message && <div className="notice success" role="status">{message}</div>}
 
         <section className="metric-grid" aria-label="Service metrics">
@@ -337,7 +340,7 @@ export default function App() {
 
         <section className="control-grid">
           <article className="panel control-panel" id="applications">
-            <div className="panel-heading"><div><span className="section-label">Application blocker</span><h3>Choose what to block</h3></div></div>
+            <div className="panel-heading"><div><span className="section-label">Applications</span><h3>Application rules</h3></div></div>
             <label className="field-label" htmlFor="application">Running application</label>
             <div className="input-row">
               <select id="application" value={selectedPath} onChange={(event) => { setSelectedPath(event.target.value); setCustomAppPath(""); }} disabled={!connected || mutating}>
@@ -367,7 +370,7 @@ export default function App() {
           </article>
 
           <article className="panel control-panel" id="sessions">
-            <div className="panel-heading"><div><span className="section-label">Focus session</span><h3>{policy.activeSession ? "Session in progress" : "Start protected time"}</h3></div></div>
+            <div className="panel-heading"><div><span className="section-label">Session</span><h3>{policy.activeSession ? "Session in progress" : "Start a focus session"}</h3></div></div>
             <button className={policy.alwaysOn ? "always-on active" : "always-on"} type="button" disabled={!canMutate} onClick={() => void act("protection.setAlwaysOn", { enabled: !policy.alwaysOn })}><ShieldCheck size={15} />24/7 protection {policy.alwaysOn ? "on" : "off"}</button>
             {policy.activeSession ? (
               <div className="session-active"><div className="session-clock">{remaining}</div><strong>{policy.activeSession.name}{policy.activeSession.breakActive ? " · Break" : ""}</strong>{policy.activeSession.goal && <p className="session-goal">{policy.activeSession.goal}</p>}<small>Ends at {formatTime(policy.activeSession.endsAtUtc)}</small><button className="danger" type="button" disabled={mutating || policy.activeSession.locked} onClick={() => void act("session.stop")}><Square size={15} />Stop session</button></div>
@@ -394,7 +397,7 @@ export default function App() {
 
         <section className="feature-grid">
           <article className="panel" id="websites">
-            <div className="panel-heading"><div><span className="section-label">Web protection</span><h3>Website rules</h3></div><Globe2 size={19} /></div>
+            <div className="panel-heading"><div><span className="section-label">Websites</span><h3>Website rules</h3></div><Globe2 size={19} /></div>
             <p className="filter-meta">Domain rules apply in every browser when the Windows service is installed. URL-prefix, wildcard, block-page, and Study Mode features require the browser extension.</p>
             <div className="form-grid three"><select aria-label="Website rule kind" value={websiteKind} disabled={!canMutate} onChange={(event) => setWebsiteKind(event.target.value)}><option value="domain">Domain</option><option value="urlPrefix">URL prefix</option><option value="wildcard">Wildcard</option></select><input aria-label="Website value" placeholder="example.com" value={websiteValue} disabled={!canMutate} onChange={(event) => setWebsiteValue(event.target.value)} /><select aria-label="Website action" value={websiteAction} disabled={!canMutate} onChange={(event) => setWebsiteAction(event.target.value)}><option value="block">Block</option><option value="allow">Allow</option></select></div>
             <button className="primary compact" type="button" disabled={!websiteValue.trim() || !canMutate} onClick={() => { void act("websiteRule.upsert", { kind: websiteKind, value: websiteValue.trim(), action: websiteAction, category: "Custom" }).then((ok) => { if (ok) setWebsiteValue(""); }); }}><Plus size={15} />Add website rule</button>
@@ -405,7 +408,7 @@ export default function App() {
           </article>
 
           <article className="panel" id="youtube">
-            <div className="panel-heading"><div><span className="section-label">Intelligent Study Mode</span><h3>YouTube controls</h3></div><span className="pill ready">{activeYouTubeMode} · {policy.youTube.viewingLimitMinutes}m</span></div>
+            <div className="panel-heading"><div><span className="section-label">Study mode</span><h3>YouTube controls</h3></div><span className="pill ready">{activeYouTubeMode} · {policy.youTube.viewingLimitMinutes}m</span></div>
             <div className="form-grid two"><select aria-label="YouTube Study Mode" value={youTubeMode} disabled={!canMutate} onChange={(event) => setYouTubeMode(event.target.value)}><option value="off">Off / blocked</option><option value="strict">Strict allowlist</option><option value="guided">Guided learning</option></select><input aria-label="Viewing limit in minutes" type="number" min="5" max="240" value={youTubeLimit} disabled={!canMutate} onChange={(event) => setYouTubeLimit(Number(event.target.value))} /></div>
             <div className="yt-flags">
               <label className="check-row"><input type="checkbox" checked={youTubeHideHome} disabled={!canMutate} onChange={(event) => setYouTubeHideHome(event.target.checked)} />Hide home feed</label>
@@ -424,7 +427,7 @@ export default function App() {
           </article>
 
           <article className="panel" id="schedules">
-            <div className="panel-heading"><div><span className="section-label">Automatic protection</span><h3>Recurring schedules</h3></div><CalendarClock size={20} /></div>
+            <div className="panel-heading"><div><span className="section-label">Automation</span><h3>Recurring schedules</h3></div><CalendarClock size={20} /></div>
             <div className="form-grid two"><input value={scheduleName} disabled={!canMutate} onChange={(event) => setScheduleName(event.target.value)} placeholder="Schedule name" /><input type="time" value={scheduleTime} disabled={!canMutate} onChange={(event) => setScheduleTime(event.target.value)} /></div>
             <div className="form-grid two"><input aria-label="Schedule duration" type="number" min="5" max="1440" value={scheduleDuration} disabled={!canMutate} onChange={(event) => setScheduleDuration(Number(event.target.value))} /><label className="check-row"><input type="checkbox" checked={scheduleLocked} disabled={!canMutate} onChange={(event) => setScheduleLocked(event.target.checked)} /><LockKeyhole size={14} />Locked</label></div>
             <div className="day-row" role="group" aria-label="Schedule days">
@@ -448,7 +451,7 @@ export default function App() {
           </article>
 
           <article className="panel analytics-card">
-            <div className="panel-heading"><div><span className="section-label">Local analytics</span><h3>Last 7 days</h3></div><BarChart3 size={20} /></div>
+            <div className="panel-heading"><div><span className="section-label">Activity</span><h3>Last 7 days</h3></div><BarChart3 size={20} /></div>
             <strong className="analytics-total">{policy.analytics.blockedLast7Days}</strong><span>distractions blocked</span>
             <div className="analytics-split"><div><strong>{policy.analytics.applicationBlocks}</strong><small>Applications</small></div><div><strong>{policy.analytics.websiteBlocks}</strong><small>Websites</small></div></div>
             <div className="usage-summary"><span>App time <strong>{Math.round(policy.analytics.processUsageSeconds / 60)} min</strong></span><span>Web time <strong>{Math.round(policy.analytics.websiteUsageSeconds / 60)} min</strong></span></div>
